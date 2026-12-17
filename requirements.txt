@@ -1,0 +1,8 @@
+google-genai>=1.0      # Gemini API (closed-source model)
+python-dotenv>=1.0     # reads the API key from .env
+pandas>=2.0            # result tables
+
+# Only needed for the open-source model (install in Google Colab with a GPU):
+# torch
+# transformers>=4.51
+# accelerate

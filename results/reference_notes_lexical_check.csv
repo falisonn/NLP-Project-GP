@@ -1,0 +1,51 @@
+case,section,faithfulness,completeness,conciseness,benchmark
+Back Pain,subjective,,0.5625,0.625,
+Back Pain,objective,,0.4,0.3333333333333333,
+Back Pain,assessment,,0.0,0.0,
+Back Pain,plan,,0.4166666666666667,0.3333333333333333,
+Back Pain,OVERALL,,,,0.3338541666666667
+Burnout,subjective,,0.625,0.7142857142857143,
+Burnout,objective,,0.1111111111111111,0.14285714285714285,
+Burnout,assessment,,0.0,0.0,
+Burnout,plan,,0.4,0.2,
+Burnout,OVERALL,,,,0.27415674603174606
+Constipation,subjective,,0.6666666666666666,0.7142857142857143,
+Constipation,objective,,0.5,1.0,
+Constipation,assessment,,0.0,0.0,
+Constipation,plan,,0.5,0.5,
+Constipation,OVERALL,,,,0.4851190476190476
+Dizziness,subjective,,0.29411764705882354,0.6666666666666666,
+Dizziness,objective,,0.8333333333333334,1.0,
+Dizziness,assessment,,1.0,1.0,
+Dizziness,plan,,0.16666666666666666,0.2,
+Dizziness,OVERALL,,,,0.6450980392156862
+Earache,subjective,,0.75,1.0,
+Earache,objective,,1.0,1.0,
+Earache,assessment,,1.0,1.0,
+Earache,plan,,0.3333333333333333,0.6,
+Earache,OVERALL,,,,0.8354166666666667
+Eye Infection,subjective,,0.45454545454545453,0.5555555555555556,
+Eye Infection,objective,,0.25,0.3333333333333333,
+Eye Infection,assessment,,0.0,0.0,
+Eye Infection,plan,,0.0,0.0,
+Eye Infection,OVERALL,,,,0.19917929292929293
+Fatique,subjective,,0.6842105263157895,0.6666666666666666,
+Fatique,objective,,0.5555555555555556,0.6,
+Fatique,assessment,,0.0,0.0,
+Fatique,plan,,0.5,0.3333333333333333,
+Fatique,OVERALL,,,,0.41747076023391805
+Migraine,subjective,,0.5,0.6,
+Migraine,objective,,0.5,1.0,
+Migraine,assessment,,0.0,0.0,
+Migraine,plan,,0.25,0.3333333333333333,
+Migraine,OVERALL,,,,0.3979166666666667
+Skin Lesion,subjective,,0.7,0.8571428571428571,
+Skin Lesion,objective,,0.8333333333333334,0.6666666666666666,
+Skin Lesion,assessment,,0.0,0.0,
+Skin Lesion,plan,,0.42857142857142855,0.4,
+Skin Lesion,OVERALL,,,,0.48571428571428565
+Sore Throat,subjective,,0.5,0.625,
+Sore Throat,objective,,0.7857142857142857,1.0,
+Sore Throat,assessment,,1.0,1.0,
+Sore Throat,plan,,0.3333333333333333,0.4,
+Sore Throat,OVERALL,,,,0.7055059523809524

@@ -1,0 +1,15 @@
+# Secrets: never commit your API key
+.env
+
+# Course data: kept out of the public repo (see README)
+data/
+
+# Python / notebooks
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Generated notes contain course data; copy summary tables you want to share into results/
+outputs/
