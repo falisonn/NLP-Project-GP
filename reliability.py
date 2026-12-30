@@ -329,6 +329,8 @@ def cmd_summary(args):
             row["rougeL_sec"] = round(bdf["rougeL_sec_mean"].mean() * 100, 1)
             if "bertscore_full" in bdf.columns:
                 row["bertscore_full"] = round(bdf["bertscore_full"].mean() * 100, 1)
+            if "bertscore_sec_mean" in bdf.columns:
+                row["bertscore_sec"] = round(bdf["bertscore_sec_mean"].mean() * 100, 1)
         rows.append(row)
 
     out_df = pd.DataFrame(rows)

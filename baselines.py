@@ -70,26 +70,49 @@ def note_to_section_text(note, section):
     return " ".join(note.get(section, [])).strip()
 
 
-def compute_bertscore(candidates, references, model_type="xlm-roberta-base"):
-    """Compute BERTScore F1 using the `bert_score` package if available."""
-    from bert_score import score as bert_score_fn
+def compute_bertscore(candidates, references, model_type="xlm-roberta-base", scorer=None):
+    """Compute BERTScore F1 using the `bert_score` package, handling empty strings cleanly."""
+    out = [0.0] * len(candidates)
+    non_empty_idx = []
+    ne_cands, ne_refs = [], []
+    for idx, (c, r) in enumerate(zip(candidates, references)):
+        c_s, r_s = c.strip(), r.strip()
+        if not c_s and not r_s:
+            out[idx] = 1.0
+        elif not c_s or not r_s:
+            out[idx] = 0.0
+        else:
+            non_empty_idx.append(idx)
+            ne_cands.append(c_s)
+            ne_refs.append(r_s)
 
-    _, _, f1 = bert_score_fn(
-        candidates,
-        references,
-        model_type=model_type,
-        rescale_with_baseline=False,
-        verbose=False,
-    )
-    return [float(x) for x in f1.tolist()]
+    if ne_cands:
+        if scorer is not None:
+            _, _, f1 = scorer.score(ne_cands, ne_refs, verbose=False)
+        else:
+            from bert_score import score as bert_score_fn
+
+            _, _, f1 = bert_score_fn(
+                ne_cands,
+                ne_refs,
+                model_type=model_type,
+                rescale_with_baseline=False,
+                verbose=False,
+            )
+        for idx, val in zip(non_empty_idx, f1.tolist()):
+            out[idx] = float(val)
+    return out
 
 
-def evaluate_baselines(notes_dir, data_dir="data", use_bertscore=True, bert_model="xlm-roberta-base"):
+def evaluate_baselines(notes_dir, data_dir="data", use_bertscore=True, bert_model="xlm-roberta-base", scorer=None):
     cases = {c["name"]: c for c in load_cases(data_dir)}
     notes_dir = Path(notes_dir)
 
     records = []
     full_cands, full_refs = [], []
+    sec_cands = {s: [] for s in SECTIONS}
+    sec_refs = {s: [] for s in SECTIONS}
+
     for note_file in sorted(notes_dir.glob("*.json")):
         rec = json.loads(note_file.read_text(encoding="utf-8"))
         case_name = rec["case"]
@@ -101,7 +124,14 @@ def evaluate_baselines(notes_dir, data_dir="data", use_bertscore=True, bert_mode
         full_cands.append(full_cand)
         full_refs.append(full_ref)
 
-        sec_rouges = {sec: rouge_l_f1(note_to_section_text(cand_note, sec), note_to_section_text(ref_note, sec)) for sec in SECTIONS}
+        sec_rouges = {}
+        for sec in SECTIONS:
+            c_txt = note_to_section_text(cand_note, sec)
+            r_txt = note_to_section_text(ref_note, sec)
+            sec_cands[sec].append(c_txt)
+            sec_refs[sec].append(r_txt)
+            sec_rouges[sec] = rouge_l_f1(c_txt, r_txt)
+
         records.append({
             "case": case_name,
             "rougeL_full": rouge_l_f1(full_cand, full_ref),
@@ -114,9 +144,25 @@ def evaluate_baselines(notes_dir, data_dir="data", use_bertscore=True, bert_mode
 
     if use_bertscore and records:
         try:
-            f1s = compute_bertscore(full_cands, full_refs, model_type=bert_model)
-            for row, val in zip(records, f1s):
-                row["bertscore_full"] = val
+            # Batch full-note and all 4 sections into a single scoring call for speed
+            all_cands = list(full_cands)
+            all_refs = list(full_refs)
+            for sec in SECTIONS:
+                all_cands.extend(sec_cands[sec])
+                all_refs.extend(sec_refs[sec])
+            all_f1 = compute_bertscore(all_cands, all_refs, model_type=bert_model, scorer=scorer)
+            n = len(records)
+            full_f1 = all_f1[:n]
+            sec_f1 = {}
+            for k, sec in enumerate(SECTIONS):
+                sec_f1[sec] = all_f1[(k + 1) * n : (k + 2) * n]
+            for i, row in enumerate(records):
+                row["bertscore_full"] = full_f1[i]
+                row["bertscore_sec_mean"] = sum(sec_f1[s][i] for s in SECTIONS) / len(SECTIONS)
+                row["bertscore_S"] = sec_f1["subjective"][i]
+                row["bertscore_O"] = sec_f1["objective"][i]
+                row["bertscore_A"] = sec_f1["assessment"][i]
+                row["bertscore_P"] = sec_f1["plan"][i]
         except ImportError:
             print("Note: `bert-score` is not installed in this environment; reporting ROUGE-L only.")
             print("Install with: pip install bert-score torch transformers")
@@ -125,25 +171,54 @@ def evaluate_baselines(notes_dir, data_dir="data", use_bertscore=True, bert_mode
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compute ROUGE-L and BERTScore baselines for a SOAP notes folder.")
-    parser.add_argument("--notes", required=True, help="Folder of generated/perturbed SOAP note JSONs")
+    parser = argparse.ArgumentParser(description="Compute ROUGE-L and BERTScore baselines for SOAP note folders.")
+    parser.add_argument("--notes", nargs="+", required=True, help="One or more folders of SOAP note JSONs")
     parser.add_argument("--data", default="data")
     parser.add_argument("--no-bertscore", action="store_true", help="Skip BERTScore and compute ROUGE-L only")
     parser.add_argument("--bert-model", default="xlm-roberta-base", help="Multilingual backbone for BERTScore")
+    parser.add_argument("--summary-out", help="Optional CSV path to write a combined summary table across folders")
     args = parser.parse_args()
 
-    df = evaluate_baselines(args.notes, args.data, use_bertscore=not args.no_bertscore, bert_model=args.bert_model)
+    scorer = None
+    if not args.no_bertscore:
+        try:
+            from bert_score import BERTScorer
+
+            scorer = BERTScorer(model_type=args.bert_model, rescale_with_baseline=False)
+        except ImportError:
+            print("Note: `bert-score` is not installed in this environment; reporting ROUGE-L only.")
+
     out_dir = Path("outputs/baselines")
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_csv = out_dir / f"{Path(args.notes).name}__baselines.csv"
-    df.to_csv(out_csv, index=False)
+    summary_rows = []
 
-    print(f"\nBaseline scores (0-100) for {Path(args.notes).name} (n={len(df)}):")
-    metric_cols = [c for c in df.columns if c != "case"]
-    summary = (df[metric_cols].mean() * 100).round(1)
-    for col, val in summary.items():
-        print(f"  {col:<18}: {val:5.1f}")
-    print(f"Saved -> {out_csv}")
+    for notes_arg in args.notes:
+        notes_path = Path(notes_arg)
+        df = evaluate_baselines(
+            notes_path,
+            args.data,
+            use_bertscore=not args.no_bertscore,
+            bert_model=args.bert_model,
+            scorer=scorer,
+        )
+        out_csv = out_dir / f"{notes_path.name}__baselines.csv"
+        df.to_csv(out_csv, index=False)
+
+        metric_cols = [c for c in df.columns if c != "case"]
+        means = (df[metric_cols].mean() * 100).round(1)
+        print(f"\nBaseline scores (0-100) for {notes_path.name} (n={len(df)}):")
+        for col, val in means.items():
+            print(f"  {col:<18}: {val:5.1f}")
+        print(f"Saved -> {out_csv}")
+        summary_rows.append({"notes": notes_path.name, "n_cases": len(df), **means.to_dict()})
+
+    if args.summary_out and summary_rows:
+        out_p = Path(args.summary_out)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        sdf = pd.DataFrame(summary_rows)
+        sdf.to_csv(out_p, index=False)
+        print(f"\nCombined baseline summary -> {out_p}")
+        print(sdf.to_string(index=False))
 
 
 if __name__ == "__main__":

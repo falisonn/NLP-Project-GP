@@ -20,11 +20,13 @@ load_dotenv()  # reads GEMINI_API_KEY etc. from the .env file, if there is one
 class GeminiLLM:
     def __init__(self, model=None):
         from google import genai  # imported here so the open-model path does not need it
+        from google.genai import types
 
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key or api_key == "paste-your-key-here":
             raise RuntimeError("No GEMINI_API_KEY found. Copy .env.example to .env and add your key (see README).")
-        self.client = genai.Client(api_key=api_key)
+        timeout_ms = int(float(os.environ.get("API_TIMEOUT_SEC", "90")) * 1000)
+        self.client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=timeout_ms))
         self.model = model or os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
         self.delay = float(os.environ.get("CALL_DELAY", "5"))
         self.name = f"gemini:{self.model}"
@@ -46,7 +48,13 @@ class GeminiLLM:
                 if error.code not in (429, 500, 503):  # e.g. 400 "API key not valid": retrying will not help
                     raise
                 wait = 30 * (attempt + 1)
-                print(f"  Gemini error ({error}). Retrying in {wait}s ...")
+                print(f"  Gemini error ({error}). Retrying in {wait}s ...", flush=True)
+                time.sleep(wait)
+            except Exception as error:
+                if "timeout" not in str(error).lower() and "timed out" not in str(error).lower():
+                    raise
+                wait = 15 * (attempt + 1)
+                print(f"  Gemini timeout ({error}). Retrying in {wait}s ...", flush=True)
                 time.sleep(wait)
         raise RuntimeError("Gemini kept failing, see the errors above.")
 
