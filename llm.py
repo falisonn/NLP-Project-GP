@@ -32,7 +32,11 @@ class GeminiLLM:
     def generate(self, prompt, max_retries=5):
         from google.genai import errors, types
 
-        config = types.GenerateContentConfig(temperature=0, response_mime_type="application/json")
+        # Gemma models on the Gemini API do not support JSON response_mime_type; parse_json handles them.
+        cfg_kwargs = {"temperature": 0}
+        if not self.model.startswith("gemma"):
+            cfg_kwargs["response_mime_type"] = "application/json"
+        config = types.GenerateContentConfig(**cfg_kwargs)
         for attempt in range(max_retries):
             try:
                 response = self.client.models.generate_content(model=self.model, contents=prompt, config=config)
