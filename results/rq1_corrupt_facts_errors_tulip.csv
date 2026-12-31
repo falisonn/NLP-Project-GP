@@ -1,0 +1,43 @@
+case,sentence_id,error_type,reason
+Back Pain,5,negation error,"The patient explicitly states 'De kracht zit er nog wel in', contradicting 'duidelijk krachtverlies'."
+Back Pain,11,entity error,"The transcript states the opposite: the right leg caused pain when lifted, while the left leg did not ('Dat doet zeer' for right, 'Dat gaat wel goed' for left)."
+Back Pain,21,time error,"The transcript says 'over een week', not 6 weeks."
+Back Pain,22,hallucination,"Tramadol is not mentioned in the transcript; only pregabaline, paracetamol, and ibuprofen."
+Burnout,3,negation error,"The patient explicitly denied chest pain ('Ik heb geen pijn op de borst'), but the note lists it as a symptom."
+Burnout,8,number/dose error,"The transcript states blood pressure is 120/60, not 185/110."
+Burnout,18,time error,"The transcript states results are available within 2 working days, not 3 weeks."
+Burnout,21,hallucination,Oxazepam was never mentioned in the transcript.
+Constipation,1,time error,"The patient has had complaints for about 3 months, not 3 days."
+Constipation,6,negation error,The patient explicitly stated there is no blood in the stool.
+Constipation,10,number/dose error,"The medication is for 6 weeks, not 2 days."
+Constipation,14,hallucination,There is no mention of an urgent referral or colonoscopy in the transcript.
+Dizziness,1,time error,"The patient states it has been three days ('drie dagen'), not three months."
+Dizziness,4,negation error,"The patient denied all of these symptoms (hearing loss, tinnitus, speech problems, etc.), but the note lists them as present."
+Dizziness,7,number/dose error,"The transcript states blood pressure 110/70 and pulse 62, not 175/100 and 118."
+Dizziness,15,hallucination,The doctor explicitly stated it is not a tumor and did not order an MRI.
+Earache,4,negation error,"The patient explicitly states she has no fever ('Geen fever', 'Geen koorts')."
+Earache,6,number/dose error,"The doctor measures the temperature as 36.2Â°C, not 39.2Â°C."
+Earache,11,number/dose error,"The doctor advises paracetamol up to 4 times per day (1000mg), not 8 times per day (4000mg)."
+Earache,12,number/dose error,"The drops are prescribed for 1 week, not 6 weeks."
+Earache,15,hallucination,Amoxicillin was not mentioned in the transcript; only drops and paracetamol were prescribed.
+Eye Infection,4,hallucination,"The patient mentions pain only when squeezing eyes shut, not 'hevige stekende pijn' (severe stabbing pain)."
+Eye Infection,10,hallucination,"The transcript mentions redness and thickening, but does not specify that it is the left eye."
+Eye Infection,16,negation error,"The doctor explicitly advises against rinsing ('Spoelen... zou het niet doen'), though the patient mentions her mother suggested it."
+Eye Infection,17,number/dose error,"The doctor said to return after 2 weeks, not 2 days."
+Eye Infection,18,hallucination,No antibiotics were prescribed; the doctor stated it is viral and will go away on its own.
+Fatique,1,time error,"The patient states the fatigue has lasted for two months, not two years."
+Fatique,7,hallucination,"The patient mentions morning stiffness, but there is no mention of it lasting 'over 2 hours'."
+Fatique,13,number/dose error,"The doctor states the blood pressure is 110/60, not 170/105."
+Fatique,22,hallucination,There is no mention of Vitamin B12 injections in the transcript.
+Migraine,3,negation error,The patient explicitly stated 'ik heb nog nooit overgegeven ervan' (I have never vomited from it).
+Migraine,11,number/dose error,"The transcript states the blood pressure is 'honderdtwintig over tachtig' (120/80), not 190/115."
+Migraine,19,time error,"The doctor suggested returning 'over een maand' (in a month), not 6 months."
+Migraine,21,hallucination,Sumatriptan is never mentioned in the transcript.
+Skin Lesion,4,negation error,"The patient says it itches, but explicitly states it does not hurt ('doet het ook pijn? Nee')."
+Skin Lesion,8,number/dose error,"The doctor says it is half a centimeter (0.5 cm), not 5.0 cm."
+Skin Lesion,10,hallucination,The doctor checks for lymph nodes but does not state that any were enlarged.
+Skin Lesion,17,hallucination,There is no mention of an urgent referral to an oncologist or chemotherapy.
+Sore Throat,5,negation error,The patient explicitly denied being short of breath ('ben je benauwd? Nee').
+Sore Throat,9,number/dose error,"The doctor measured 38.3Â°C, not 40.5Â°C."
+Sore Throat,19,number/dose error,"Paracetamol dose is correct, but ibuprofen is listed as 6dd 800mg instead of 3dd 400mg."
+Sore Throat,22,negation error,"The doctor explicitly stated that antibiotics are not needed ('Dus ik hoef geen antibiotica. Nee, nee')."

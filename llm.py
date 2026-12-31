@@ -100,7 +100,7 @@ class TulipLLM:
         self.timeout = float(os.environ.get("API_TIMEOUT_SEC", "90"))
         self.name = f"tulip:{self.model}"
 
-    def generate(self, prompt, max_retries=4, max_tokens=4096):
+    def generate(self, prompt, max_retries=4, max_tokens=8192):
         import requests
 
         url = f"{self.base_url}/chat/completions"
@@ -108,26 +108,44 @@ class TulipLLM:
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
+        # Use SSE streaming so TULIP's reverse proxy never drops long (>60s) JSON responses.
         payload = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0,
             "max_tokens": max_tokens,
+            "stream": True,
             "chat_template_kwargs": {"enable_thinking": False},
         }
         for attempt in range(max_retries):
             try:
-                resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    time.sleep(self.delay)
-                    return (data["choices"][0]["message"]["content"] or "").strip()
-                retryable = resp.status_code in (429, 500, 502, 503, 504) or (resp.status_code == 401 and attempt == 0)
-                if not retryable:
-                    raise RuntimeError(f"TULIP HTTP {resp.status_code}: {resp.text[:300]}")
-                wait = 10 * (attempt + 1)
-                print(f"  TULIP HTTP {resp.status_code}. Retrying in {wait}s ...", flush=True)
-                time.sleep(wait)
+                with requests.post(url, headers=headers, json=payload, timeout=(20, self.timeout), stream=True) as resp:
+                    if resp.status_code == 200:
+                        chunks = []
+                        for raw_line in resp.iter_lines(decode_unicode=True):
+                            if not raw_line:
+                                continue
+                            line = raw_line.strip()
+                            if not line.startswith("data:"):
+                                continue
+                            data_str = line[5:].strip()
+                            if data_str == "[DONE]":
+                                break
+                            evt = json.loads(data_str)
+                            choices = evt.get("choices") or []
+                            if choices:
+                                delta = choices[0].get("delta") or {}
+                                piece = delta.get("content")
+                                if piece:
+                                    chunks.append(piece)
+                        time.sleep(self.delay)
+                        return "".join(chunks).strip()
+                    retryable = resp.status_code in (429, 500, 502, 503, 504) or (resp.status_code == 401 and attempt == 0)
+                    if not retryable:
+                        raise RuntimeError(f"TULIP HTTP {resp.status_code}: {resp.text[:300]}")
+                    wait = 10 * (attempt + 1)
+                    print(f"  TULIP HTTP {resp.status_code}. Retrying in {wait}s ...", flush=True)
+                    time.sleep(wait)
             except requests.exceptions.RequestException as error:
                 if attempt + 1 >= max_retries:
                     raise RuntimeError(
