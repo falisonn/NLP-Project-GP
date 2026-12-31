@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--notes", required=True, help="folder made by generate.py")
     parser.add_argument("--judge", default="lexical", help="'lexical' (no LLM), 'gemini' or 'hf:<id>'")
     parser.add_argument("--data", default="data")
+    parser.add_argument("--cases", nargs="*", help="only score these cases, e.g. --cases Earache Migraine")
     args = parser.parse_args()
 
     cases = {c["name"]: c for c in load_cases(args.data)}
@@ -37,6 +38,8 @@ def main():
 
     rows = []
     for note_file in sorted(notes_dir.glob("*.json")):
+        if args.cases and note_file.stem not in args.cases:
+            continue
         record = json.loads(note_file.read_text(encoding="utf-8"))
         case = cases[record["case"]]
         note = record["note"]

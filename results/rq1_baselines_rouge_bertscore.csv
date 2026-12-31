@@ -1,0 +1,6 @@
+notes,n_cases,rougeL_full,rougeL_sec_mean,rougeL_S,rougeL_O,rougeL_A,rougeL_P,bertscore_full,bertscore_sec_mean,bertscore_S,bertscore_O,bertscore_A,bertscore_P
+reference,10,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0
+perturbed_drop_facts,10,71.5,54.5,69.9,79.4,0.0,68.5,92.7,70.8,93.9,95.7,0.0,93.7
+perturbed_corrupt_facts,10,92.4,93.7,95.6,93.6,100.0,85.5,98.3,99.1,99.0,99.5,100.0,97.9
+perturbed_add_fluff,10,75.0,61.7,80.6,71.4,20.5,74.2,93.6,93.1,97.2,95.6,83.7,95.8
+perturbed_swap_sections,10,72.9,5.7,9.1,9.1,0.0,4.6,95.4,80.2,83.4,83.4,76.2,77.7
